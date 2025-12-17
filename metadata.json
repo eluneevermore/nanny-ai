@@ -1,0 +1,7 @@
+{
+  "name": "NannyAI",
+  "description": "Smart baby monitor that uses AI to detect crying sounds and alerts a parent device via cross-tab communication.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
