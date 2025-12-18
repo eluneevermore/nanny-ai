@@ -1,9 +1,19 @@
+import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig, loadEnv } from 'vite';
-import react from '@vitejs/plugin-react';
 
 export default defineConfig(({ mode }) => {
-    const env = loadEnv(mode, '.', '');
+    // Load environment variables from .env.local, .env, etc.
+    // Empty string as prefix means load all env vars (not just VITE_*)
+    const env = loadEnv(mode, process.cwd(), '');
+
+    // Get the API key from environment
+    const apiKey = env.GEMINI_API_KEY || env.VITE_GEMINI_API_KEY;
+
+    if (!apiKey && mode === 'development') {
+      console.warn('⚠️  GEMINI_API_KEY not found in environment variables. Make sure .env.local exists with GEMINI_API_KEY=your_key');
+    }
+
     return {
       server: {
         port: 3000,
@@ -11,8 +21,8 @@ export default defineConfig(({ mode }) => {
       },
       plugins: [react()],
       define: {
-        'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-        'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)
+        'process.env.API_KEY': JSON.stringify(apiKey),
+        'process.env.GEMINI_API_KEY': JSON.stringify(apiKey)
       },
       resolve: {
         alias: {

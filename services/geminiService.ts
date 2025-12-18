@@ -3,7 +3,12 @@ import { AnalysisResult } from "../types";
 
 export const checkAudioForCry = async (base64Audio: string): Promise<AnalysisResult> => {
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY;
+    if (!apiKey || apiKey === 'undefined') {
+      console.error("Missing GEMINI_API_KEY. Please create a .env.local file with your API key.");
+      throw new Error("GEMINI_API_KEY is not configured. Please create a .env.local file with your API key from https://aistudio.google.com/apikey");
+    }
+    const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: {
@@ -35,7 +40,7 @@ export const checkAudioForCry = async (base64Audio: string): Promise<AnalysisRes
 
     const text = response.text;
     if (!text) throw new Error("No response from Gemini");
-    
+
     return JSON.parse(text) as AnalysisResult;
 
   } catch (error) {
